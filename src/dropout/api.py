@@ -1,21 +1,25 @@
 """Web API: send one student's record after semester 1, get a risk score and the main reasons.
 
 Run:   uvicorn dropout.api:app --reload
-Then:  http://127.0.0.1:8000/docs
+Then:  http://127.0.0.1:8000 (web page) or /docs (API test page)
 """
 from functools import lru_cache
+from pathlib import Path
 
 import joblib
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import RedirectResponse
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
 
 from . import config, data, explain
 
 app = FastAPI(title="Student Dropout Predictor", version="1.0.0",
               description="Estimates dropout risk at the end of semester 1. A learning project: not for decisions about real students.")
+WEB = Path(__file__).parent / "web"
+app.mount("/static", StaticFiles(directory=WEB), name="static")
 
 
 class Student(BaseModel):
@@ -78,8 +82,8 @@ def saved() -> dict:
 
 
 @app.get("/", include_in_schema=False)
-def home() -> RedirectResponse:
-    return RedirectResponse("docs")
+def home() -> FileResponse:
+    return FileResponse(WEB / "index.html")
 
 
 @app.get("/health")

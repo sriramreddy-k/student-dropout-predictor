@@ -2,6 +2,8 @@
 
 Estimates which students are likely to drop out, using what a university knows at the end of semester 1, while there is still time to help.
 
+**Live demo:** https://student-dropout-849605359478.europe-west1.run.app (the first load can be slow while it starts)
+
 Built with scikit-learn on a public dataset of 4,424 students, with SHAP explanations and a FastAPI endpoint.
 
 ## Results
@@ -72,7 +74,7 @@ $env:PYTHONPATH="src"
 python -m dropout.train             # compare models, test, save the model
 python -m dropout.charts            # draw the charts
 pytest                              # tests
-uvicorn dropout.api:app --reload    # API at http://127.0.0.1:8000/docs
+uvicorn dropout.api:app --reload    # web page at http://127.0.0.1:8000, API at /docs
 ```
 
 On macOS/Linux use `source .venv/bin/activate` and `export PYTHONPATH=src`.
@@ -92,6 +94,14 @@ Example answer from `POST /predict`:
 }
 ```
 
+## Deployment
+
+The page and API run in a Docker container on Google Cloud Run, with at most one instance. `requirements-app.txt` leaves out the training and charting libraries to keep the image small.
+
+```powershell
+gcloud run deploy student-dropout --source . --region europe-west1 --memory 1Gi --max-instances 1 --allow-unauthenticated
+```
+
 ## Files
 
 | File | What it does |
@@ -103,6 +113,7 @@ Example answer from `POST /predict`:
 | `src/dropout/explain.py` | Reasons behind each score (checked against the SHAP library) |
 | `src/dropout/charts.py` | Charts for this page |
 | `src/dropout/api.py` | FastAPI service |
+| `src/dropout/web/` | The web page |
 | `reports/results.json` | Every number quoted here |
 
 ## Data

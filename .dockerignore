@@ -1,0 +1,11 @@
+.venv/
+.git/
+__pycache__/
+.pytest_cache/
+.env
+data/
+reports/
+tests/
+MY_INTERVIEW_NOTES.md
+deploy.ps1
+build.log

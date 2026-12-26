@@ -73,3 +73,9 @@ def test_api_scores_a_struggling_student_higher():
 @pytest.mark.parametrize("bad", [{"course": 1}, {"units_approved": 9}, {"age_at_enrolment": 5}])
 def test_api_rejects_impossible_records(bad):
     assert client.post("/predict", json={**EXAMPLE, **bad}).status_code == 422
+
+
+def test_web_page_and_its_files_load():
+    assert "Student Dropout Predictor" in client.get("/").text
+    for name in ("style.css", "app.js", "atkinson-400.woff2"):
+        assert client.get(f"/static/{name}").status_code == 200

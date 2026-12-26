@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Dropout Predictor</title>
+<meta name="description" content="Change a student's first-semester record and see how the dropout risk moves, and why.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='%23251b3d'%3E%3Ccircle cx='4' cy='4' r='3'/%3E%3Ccircle cx='12' cy='4' r='3'/%3E%3Ccircle cx='4' cy='12' r='3'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='3' fill='%23cf2f63'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Who might need help after one semester?</h1>
+    <p>Change this made-up student's record and see how their risk of dropping out moves.</p>
+    <div class="presets" role="group" aria-label="Example students">
+      <button type="button" data-preset="steady">Passing everything</button>
+      <button type="button" data-preset="slipping">Slipping behind</button>
+      <button type="button" data-preset="stopped">Passed nothing</button>
+    </div>
+  </header>
+
+  <div class="work">
+    <form id="form">
+      <fieldset>
+        <legend>First semester</legend>
+        <div class="field"><label for="units_enrolled">Units taken</label><input id="units_enrolled" type="range" min="5" max="8"><output for="units_enrolled"></output></div>
+        <div class="field"><label for="units_approved">Units passed</label><input id="units_approved" type="range" min="0" max="8"><output for="units_approved"></output></div>
+        <div class="field"><label for="evaluations">Assessments sat</label><input id="evaluations" type="range" min="0" max="20"><output for="evaluations"></output></div>
+        <div class="field" id="grade-row"><label for="grade_average">Average grade (pass is 10)</label><input id="grade_average" type="range" min="10" max="18" step="0.5"><output for="grade_average"></output></div>
+      </fieldset>
+      <fieldset>
+        <legend>Background</legend>
+        <div class="field wide"><label for="course">Course</label><select id="course"></select></div>
+        <div class="field"><label for="age_at_enrolment">Age when they enrolled</label><input id="age_at_enrolment" type="range" min="17" max="60"><output for="age_at_enrolment"></output></div>
+        <div class="field"><label for="admission_grade">Admission grade</label><input id="admission_grade" type="range" min="95" max="190"><output for="admission_grade"></output></div>
+        <div class="field wide"><label for="application_mode">How they applied</label>
+          <select id="application_mode"><option value="1">Main round</option><option value="17">Second round</option><option value="18">Third round</option><option value="39">Over-23s route</option><option value="43">Changed course</option></select></div>
+        <label class="tick"><input id="scholarship" type="checkbox"> Has a scholarship</label>
+        <label class="tick"><input id="displaced" type="checkbox"> Living away from home</label>
+      </fieldset>
+    </form>
+
+    <section class="result" aria-live="polite">
+      <p id="headline" class="headline">Working out the risk</p>
+      <div id="dots" class="dots" aria-hidden="true"></div>
+      <p id="flag"></p>
+      <h2>What's moving it most</h2>
+      <ul id="reasons"></ul>
+    </section>
+  </div>
+
+  <section class="about">
+    <div><h2>How well it works</h2>
+      <p>On 885 students it had never seen, it caught 223 of the 284 who dropped out, and wrongly flagged 105 who didn't.</p></div>
+    <div><h2>What it doesn't use</h2>
+      <p>Gender, nationality and family background are left out. So are unpaid fees, because students may have stopped paying after they left.</p></div>
+    <div><h2>Where it falls short</h2>
+      <p>It catches 84% of men who drop out but 73% of women. The data comes from one institution in Portugal, so it isn't for decisions about real students.</p></div>
+  </section>
+</main>
+<footer>
+  <p>Built by Sriram Reddy Kesireddy. <a href="https://github.com/sriramreddy-k/student-dropout-predictor">Code and full results</a> <a href="/docs">API</a></p>
+  <p>Data: Realinho and others (2021), <a href="https://doi.org/10.24432/C5MC89">UCI Machine Learning Repository</a>, CC BY 4.0.</p>
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
