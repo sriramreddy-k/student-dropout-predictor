@@ -79,3 +79,18 @@ def test_web_page_and_its_files_load():
     assert "Student Dropout Predictor" in client.get("/").text
     for name in ("style.css", "app.js", "atkinson-400.woff2"):
         assert client.get(f"/static/{name}").status_code == 200
+
+
+def test_start_years_match_the_courses_history(df):
+    from dropout import cohorts
+    year = cohorts.start_year(df)
+    assert sorted(year.unique()) == list(range(2008, 2018))
+    assert (year[df.Course == 9003] >= 2011).all()    # Agronomy only appears from 2011
+    assert (year[df.Course == 9500] <= 2016).all()    # Nursing takes 4 years, so 2017 has no outcomes yet
+
+
+def test_cohort_model_only_learns_from_known_outcomes(df):
+    from dropout import cohorts
+    past = df[cohorts.known_by(df, 2015)]
+    year = cohorts.start_year(past)
+    assert year.max() == 2012 and year[past.Course == 9500].max() == 2011

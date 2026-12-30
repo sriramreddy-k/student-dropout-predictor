@@ -33,6 +33,23 @@ Average ROC AUC from 5-fold cross-validation repeated 3 times, on training data 
 
 The three models are within 0.005 of each other at every stage, so I used logistic regression because it is the easiest to explain. The rule was: take the simplest model within 0.01 of the best.
 
+## Does it hold up on later year groups?
+
+The test above mixes students from every year. In real use the model would learn from past students and score new ones, so I tested that too. An education researcher suggested this check when I posted the project on LinkedIn.
+
+The dataset has no start year, but each row carries Portugal's GDP growth for one year. The 10 values match [PORDATA's figures](https://www.pordata.pt/en/Portugal/Real+GDP+growth+rate-2298) for 2008 to 2017 exactly, so I worked the start year out from them. For each start year, the model learns only from students whose outcome would already have been known.
+
+| After semester 1 | ROC AUC | Dropouts caught | Flags that were right |
+|---|---:|---:|---:|
+| Random test group (885 students) | 0.886 | 79% | 68% |
+| **Later year groups, 2012 to 2017 (2,376 students)** | **0.857** (average) | **66%** (474 of 722) | **75%** |
+
+It still works on later years but misses more: about a third of dropouts, not a fifth. AUC ranges from 0.811 (2014) to 0.885 (2012). This is the fairer guide to real use.
+
+**Is there still time to help?** The data has no leaving dates. The closest clue is whether a student sat any assessments in semester 2. Of the 446 dropouts it caught who have full records, 327 (73%) did, so they were still taking part after the warning. For many of the rest it was probably too late: 103 of the 446 had sat nothing in semester 1 either.
+
+Full results by year: `reports/cohort_results.json`.
+
 ## What the data shows
 
 ![Dropout rate by share of semester 1 units passed](reports/figures/dropout_by_pass_rate.png)
@@ -58,6 +75,7 @@ There is also a [chart by course](reports/figures/dropout_by_course.png).
 - **Some flagged students may already have left.** Leaving out the 64 test students with no semester 1 assessments, it catches 177 of 238 dropouts (74%) and AUC is 0.875.
 - **It doesn't work equally well for everyone.** It catches 84% of men who drop out and 73% of women, even though gender isn't an input. For under-23s it catches 69%, and for older students 88%, with more false alarms (27% against 14%).
 - **One institution in Portugal.** It would need retraining and checking anywhere else.
+- **No leaving dates.** It can't say how many weeks a tutor would have to act.
 - **It finds patterns, not causes.** A scholarship going with lower risk doesn't prove that scholarships prevent dropout.
 - This is a learning project. A real version should only be used to offer support, with a person making the decision.
 
@@ -73,6 +91,7 @@ $env:PYTHONPATH="src"
 
 python -m dropout.train             # compare models, test, save the model
 python -m dropout.charts            # draw the charts
+python -m dropout.cohorts           # test on later year groups
 pytest                              # tests
 uvicorn dropout.api:app --reload    # web page at http://127.0.0.1:8000, API at /docs
 ```
@@ -110,11 +129,12 @@ gcloud run deploy student-dropout --source . --region europe-west1 --memory 1Gi 
 | `src/dropout/data.py` | Loads the data, builds features, makes the split |
 | `src/dropout/models.py` | The baseline and three models |
 | `src/dropout/train.py` | Compares, chooses, tests and saves |
+| `src/dropout/cohorts.py` | Tests the model on later year groups |
 | `src/dropout/explain.py` | Reasons behind each score (checked against the SHAP library) |
 | `src/dropout/charts.py` | Charts for this page |
 | `src/dropout/api.py` | FastAPI service |
 | `src/dropout/web/` | The web page |
-| `reports/results.json` | Every number quoted here |
+| `reports/results.json`, `reports/cohort_results.json` | The numbers quoted here |
 
 ## Data
 
